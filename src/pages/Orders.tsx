@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Order } from "../types/index";
+import PaymentBadge from "../components/PaymentBadge";
+import { isShortPayment } from "../lib/payment";
 import {
   getOrders,
   updateOrderStatus,
@@ -105,6 +107,26 @@ function OrderDetailPanel({
             <br />
             {order.shippingAddress.state}
           </p>
+        </div>
+
+        <div className="h-px bg-neutral-100" />
+
+        <div>
+          <p className="uppercase tracking-widest text-xs text-neutral-400 mb-2">
+            Payment
+          </p>
+          <PaymentBadge order={order} />
+          {order.paidAt && (
+            <p className="text-neutral-400 text-xs mt-2">
+              {new Date(order.paidAt).toLocaleString()}
+            </p>
+          )}
+          {isShortPayment(order) && (
+            <p className="text-red-600 text-xs mt-2">
+              Paystack received ₦{order.amountPaid?.toLocaleString()} instead of
+              ₦{order.grandTotal.toLocaleString()}. Check before sending.
+            </p>
+          )}
         </div>
 
         <div className="h-px bg-neutral-100" />
@@ -230,16 +252,22 @@ function Orders() {
           <table className="w-full text-sm">
             <thead className="border-b border-neutral-200">
               <tr>
-                {["Order ID", "Customer", "Total", "Status", "Date", ""].map(
-                  (h) => (
-                    <th
-                      key={h}
-                      className="text-left px-6 py-4 uppercase tracking-widest text-xs text-neutral-400"
-                    >
-                      {h}
-                    </th>
-                  ),
-                )}
+                {[
+                  "Order ID",
+                  "Customer",
+                  "Total",
+                  "Payment",
+                  "Status",
+                  "Date",
+                  "",
+                ].map((h) => (
+                  <th
+                    key={h}
+                    className="text-left px-6 py-4 uppercase tracking-widest text-xs text-neutral-400"
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -256,6 +284,9 @@ function Orders() {
                   <td className="px-6 py-4">{order.customer.email}</td>
                   <td className="px-6 py-4">
                     ₦{order.grandTotal.toLocaleString()}
+                  </td>
+                  <td className="px-6 py-4">
+                    <PaymentBadge order={order} />
                   </td>
                   <td className="px-6 py-4">
                     <StatusSelect order={order} onChange={handleStatusChange} />
@@ -308,7 +339,8 @@ function Orders() {
                 </span>
                 <StatusSelect order={order} onChange={handleStatusChange} />
               </div>
-              <p className="text-sm truncate mb-1">{order.customer.email}</p>
+              <p className="text-sm truncate mb-2">{order.customer.email}</p>
+              <PaymentBadge order={order} />
               <div className="flex items-center justify-between mt-2">
                 <span className="font-league text-lg">
                   ₦{order.grandTotal.toLocaleString()}

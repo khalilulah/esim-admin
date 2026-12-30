@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getProducts } from "../services/product.service";
 import { getOrders } from "../services/order.service";
 import type { Order } from "../types/index";
+import PaymentBadge from "../components/PaymentBadge";
 
 interface Stat {
   label: string;
@@ -20,7 +21,10 @@ function Dashboard() {
           getProducts(),
           getOrders(),
         ]);
-        const totalRevenue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+        // Only money that was really received
+        const totalRevenue = orders
+          .filter((o) => o.paymentStatus === "paid")
+          .reduce((sum, o) => sum + o.totalPrice, 0);
         const pendingOrders = orders.filter(
           (o) => o.status === "pending",
         ).length;
@@ -88,7 +92,14 @@ function Dashboard() {
         <table className="w-full text-sm">
           <thead className="border-b border-neutral-200">
             <tr>
-              {["Order ID", "Customer", "Total", "Status", "Date"].map((h) => (
+              {[
+                "Order ID",
+                "Customer",
+                "Total",
+                "Payment",
+                "Status",
+                "Date",
+              ].map((h) => (
                 <th
                   key={h}
                   className="text-left px-6 py-4 uppercase tracking-widest text-xs text-neutral-400"
@@ -110,6 +121,9 @@ function Dashboard() {
                 <td className="px-6 py-4">{order.customer.email}</td>
                 <td className="px-6 py-4">
                   ₦{order.grandTotal.toLocaleString()}
+                </td>
+                <td className="px-6 py-4">
+                  <PaymentBadge order={order} />
                 </td>
                 <td className="px-6 py-4">
                   <StatusBadge status={order.status} />
@@ -136,7 +150,8 @@ function Dashboard() {
               </span>
               <StatusBadge status={order.status} />
             </div>
-            <p className="text-sm mb-1 truncate">{order.customer.email}</p>
+            <p className="text-sm mb-2 truncate">{order.customer.email}</p>
+            <PaymentBadge order={order} />
             <div className="flex items-center justify-between mt-2">
               <span className="font-league text-lg">
                 ₦{order.grandTotal.toLocaleString()}

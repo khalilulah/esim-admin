@@ -36,6 +36,8 @@ export interface Order {
   shippingFee: number;
   grandTotal: number;
   paymentStatus: "pending" | "paid" | "failed";
+  amountPaid?: number; // naira Paystack received
+  paidAt?: string;
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
   createdAt: string;
 }
